@@ -1,0 +1,94 @@
+:host {
+  display: block;
+  padding: 24px;
+  background-color: #f5f7fb;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  mat-form-field {
+    flex: 1;
+    max-width: 320px;
+  }
+
+  button {
+    height: 56px;
+    padding: 0 24px;
+    font-weight: 500;
+  }
+}
+
+table {
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+
+  th {
+    font-weight: 600;
+    color: #374151;
+    background-color: #f9fafb;
+  }
+
+  td {
+    color: #4b5563;
+  }
+
+  th,
+  td {
+    padding: 14px 16px;
+  }
+
+  tr.mat-row {
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #f3f4f6;
+    }
+  }
+}
+
+.mat-column-actions {
+  width: 120px;
+  text-align: center;
+
+  button {
+    margin: 0 4px;
+  }
+}
+
+mat-icon {
+  font-size: 20px;
+}
+
+mat-paginator {
+  margin-top: 16px;
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+
+    mat-form-field {
+      max-width: 100%;
+    }
+
+    button {
+      width: 100%;
+    }
+  }
+
+  table {
+    font-size: 14px;
+  }
+}
