@@ -1,36 +1,67 @@
-import { Component, Inject } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { MatButton, MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatInputModule } from '@angular/material/input';
+  IgxDialogComponent,
+  IgxButtonDirective,
+  IgxInputGroupComponent,
+  IgxInputDirective,
+  IgxLabelDirective,
+  IgxDialogTitleDirective,
+  IgxDialogActionsDirective,
+} from 'igniteui-angular';
 import { PostStore } from '../../../stores/posts.store';
 import { Post } from '../../../models/posts.model';
-import { CommonModule } from '@angular/common';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatInputModule, CommonModule],
+  selector: 'app-post-form-modal',
+  imports: [
+    ReactiveFormsModule,
+    CommonModule,
+    IgxDialogComponent,
+    IgxButtonDirective,
+    IgxInputGroupComponent,
+    IgxInputDirective,
+    IgxLabelDirective,
+    IgxDialogTitleDirective,
+    IgxDialogActionsDirective,
+  ],
   templateUrl: './post-form.modal.html',
   styleUrls: ['./post-form.modal.scss'],
 })
 export class PostFormModal {
+  @Output() saved = new EventEmitter<void>();
+
+  @ViewChild('dialog', { static: true })
+  dialog!: IgxDialogComponent;
+
+  post: Post | null = null;
+  isEditMode = false;
+
   form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     body: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
-  constructor(
-    private store: PostStore,
-    @Inject(MAT_DIALOG_DATA) public data: Post | null,
-    public dialogRef: MatDialogRef<PostFormModal>,
-  ) {
-    if (data) this.form.patchValue(data);
+  constructor(private store: PostStore) {}
+
+  open(post?: Post) {
+    if (post) {
+      this.post = post;
+      this.isEditMode = true;
+
+      this.form.reset({
+        title: post.title,
+        body: post.body,
+      });
+      this.form.markAsPristine();
+    } else {
+      this.post = null;
+      this.isEditMode = false;
+      this.form.reset();
+    }
+    this.dialog.open();
   }
 
   save() {
@@ -40,8 +71,20 @@ export class PostFormModal {
     }
 
     const value = this.form.getRawValue();
-    const req$ = this.data ? this.store.update(this.data.id, value) : this.store.create(value);
+    const req$ =
+      this.isEditMode && this.post
+        ? this.store.update(this.post.id, value)
+        : this.store.create(value);
 
-    req$.subscribe(() => this.dialogRef.close());
+    req$.subscribe(() => {
+      this.dialog.close();
+      this.form.reset();
+      this.saved.emit();
+    });
+  }
+
+  cancel() {
+    this.dialog.close();
+    this.form.reset();
   }
 }

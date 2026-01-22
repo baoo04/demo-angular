@@ -12,12 +12,11 @@ export class PostStore {
   private loadingSubject = new BehaviorSubject<boolean>(false);
   loading$ = this.loadingSubject.asObservable();
 
-  loadPosts() {
+  loadPosts(params?: { page: number; limit: number; search: string }) {
     this.loadingSubject.next(true);
-    this.postService.getPosts().subscribe({
-      next: (posts) => {
+    this.postService.getPosts(params).subscribe({
+      next: (posts: any) => {
         this.postsSubject.next(posts);
-        console.log(posts);
         this.loadingSubject.next(false);
       },
       error: (err) => {

@@ -1,10 +1,20 @@
-<h2 class="title">Delete post?</h2>
+<div igxOverlayOutlet class="dialog-wrapper">
+  <igx-dialog #dialog [closeOnOutsideSelect]="true">
+    <ng-template igxDialogTitle>
+      <div class="dialog-header">
+        <igx-icon color="warn">delete</igx-icon>
+        <div class="dialog-title">Delete post?</div>
+      </div>
+    </ng-template>
 
-<p class="content">
-  {{ data.title }}
-</p>
+    <p class="dialog-content">
+      {{ post?.title || 'No title' }}
+    </p>
 
-<div class="actions">
-  <button mat-button (click)="cancel()">Cancel</button>
-  <button mat-raised-button color="warn" (click)="confirm()">Delete</button>
+    <div class="dialog-actions">
+      <button igxButton="flat" class="btn-cancel" (click)="cancel()">CANCEL</button>
+
+      <button igxButton="raised" color="warn" class="btn-delete" (click)="confirm()">DELETE</button>
+    </div>
+  </igx-dialog>
 </div>

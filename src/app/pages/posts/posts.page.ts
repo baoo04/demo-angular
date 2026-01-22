@@ -1,116 +1,148 @@
-import { MatInputModule } from '@angular/material/input';
 import { PostFormModal } from '../../share/modals/PostFormModal/post-form.modal';
 import { PostDeleteModal } from '../../share/modals/PostDeleteModal/post-delete.modal';
 import { Post } from './../../models/posts.model';
 import { PostStore } from './../../stores/posts.store';
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDialog } from '@angular/material/dialog';
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnInit,
+  PLATFORM_ID,
+  ViewChild,
+} from '@angular/core';
 import { PostService } from '../../services/posts.service';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import {
+  IgxPaginatorComponent,
+  IgxButtonDirective,
+  IgxInputGroupComponent,
+  IgxInputDirective,
+  IgxColumnComponent,
+  IgxGridComponent,
+  IgxStringFilteringOperand,
+  IPaginatorResourceStrings,
+  IgxActionStripModule,
+  IgxCellTemplateDirective,
+} from 'igniteui-angular';
 
 @Component({
   standalone: true,
   imports: [
-    ReactiveFormsModule,
-    MatInputModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatButtonModule,
-    MatIconModule,
-    MatFormFieldModule,
+    IgxGridComponent,
+    IgxColumnComponent,
+    IgxPaginatorComponent,
+    IgxButtonDirective,
+    IgxInputGroupComponent,
+    IgxInputDirective,
+    IgxActionStripModule,
     CommonModule,
+    IgxCellTemplateDirective,
+    PostFormModal,
+    PostDeleteModal,
   ],
   templateUrl: './posts.page.html',
   styleUrls: ['./posts.page.scss'],
 })
 export class PostPage implements OnInit {
-  ngOnInit(): void {
-    this.store.posts$.subscribe((posts) => {
-      this.dataSource.data = posts;
-    });
+  private cdr = inject(ChangeDetectorRef);
+  private platformId = inject(PLATFORM_ID);
+  public data: Post[] = [];
+  public selectOptions = [5, 15, 20, 50];
 
-    this.store.loadPosts();
-  }
+  public currentPage = 0;
+  public pageSize = 10;
+  public searchTerm = '';
+  private searchTimeout?: number;
+
+  @ViewChild('paginator', { read: IgxPaginatorComponent, static: false })
+  paginator!: IgxPaginatorComponent;
+
+  @ViewChild(IgxGridComponent, { static: true })
+  grid!: IgxGridComponent;
+
+  @ViewChild(PostFormModal) formModal!: PostFormModal;
+  @ViewChild(PostDeleteModal) deleteModal!: PostDeleteModal;
+
+  private paginatorResourceStrings: IPaginatorResourceStrings = {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    igx_paginator_label: 'Records per page',
+  };
 
   constructor(
     private store: PostStore,
-    private dialog: MatDialog,
-    private postService: PostService,
+    private toastr: ToastrService,
   ) {}
 
-  toastr = inject(ToastrService);
+  ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
 
-  showSuccess() {
-    this.toastr.success('Success!');
+    this.store.posts$.subscribe((posts) => {
+      this.data = posts;
+    });
+
+    this.fetch();
   }
 
-  readonly searchQuery = new FormControl('', [Validators.required, Validators.email]);
+  fetch() {
+    this.store.loadPosts({
+      page: this.currentPage + 1,
+      limit: this.pageSize,
+      search: this.searchTerm,
+    });
+  }
 
-  displayedColumns = ['id', 'title', 'body', 'actions'];
-  dataSource = new MatTableDataSource<Post>();
+  filter(term: string) {
+    this.grid.filter(
+      'title',
+      term,
+      IgxStringFilteringOperand.instance().condition('contains'),
+      true,
+    );
+  }
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  onSearch(term: string) {
+    clearTimeout(this.searchTimeout);
 
-  search(value: string) {
-    this.dataSource.filter = value.trim().toLowerCase();
+    this.searchTimeout = window.setTimeout(() => {
+      this.searchTerm = term;
+      this.currentPage = 0;
+      this.pageSize = 0;
+      this.paginator.page = 0;
+      this.fetch();
+    }, 300);
+  }
+
+  onPageChange(page: number) {
+    this.currentPage = page;
+    this.fetch();
+  }
+
+  onPerPageChange(perPage: number) {
+    this.pageSize = perPage;
+    this.currentPage = 0;
+    this.paginator.page = 0;
+    this.fetch();
   }
 
   openCreate() {
-    this.dialog
-      .open(PostFormModal)
-      .afterClosed()
-      .subscribe((result) => {
-        if (!result) return;
-        this.postService.createPost(result).subscribe({
-          next: () => {
-            this.toastr.success('Create post successfully');
-          },
-          error: () => {
-            this.toastr.error('Create post failed');
-          },
-        });
-      });
+    this.formModal.open();
   }
 
   openEdit(post: Post) {
-    this.dialog
-      .open(PostFormModal, {
-        data: post,
-      })
-      .afterClosed()
-      .subscribe((result) => {
-        if (!result) return;
-        this.postService.updatePost(result.id, result).subscribe({
-          next: () => {
-            this.toastr.success('Update post successfully');
-          },
-
-          error: () => {
-            this.toastr.error('Update post failed');
-          },
-        });
-        this.showSuccess();
-      });
+    this.formModal.open(post);
   }
 
   openDelete(post: Post) {
-    this.dialog
-      .open(PostDeleteModal, { data: post })
-      .afterClosed()
-      .subscribe((confirmed) => {
-        if (!confirmed) return;
-        this.toastr.success('Delete post successfully');
-      });
+    this.deleteModal.open(post);
   }
 
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
+  public ngAfterViewInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      requestAnimationFrame(() => {
+        this.paginator.resourceStrings = this.paginatorResourceStrings;
+        this.cdr.detectChanges();
+      });
+    }
   }
 }

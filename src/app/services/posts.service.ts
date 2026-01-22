@@ -1,15 +1,32 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Post } from '../models/posts.model';
+import { environment } from '../environment/environment.dev';
 
 @Injectable({ providedIn: 'root' })
 export class PostService {
-  private API_URL = 'https://jsonplaceholder.typicode.com';
+  private API_URL = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
-  getPosts() {
-    return this.http.get<Post[]>(`${this.API_URL}/posts`);
+  getPosts(params?: { page?: number; limit?: number; search?: string }) {
+    const query: Record<string, number | string> = {};
+
+    if (params?.page !== undefined) {
+      query['page'] = params.page;
+    }
+
+    if (params?.limit !== undefined) {
+      query['limit'] = params.limit;
+    }
+
+    if (params?.search !== undefined) {
+      query['search'] = params.search;
+    }
+
+    return this.http.get<{ data: Post[]; total: number }>(`${this.API_URL}/posts`, {
+      params: query,
+    });
   }
 
   getPost(id: string) {
