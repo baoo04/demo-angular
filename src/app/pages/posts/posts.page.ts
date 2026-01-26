@@ -10,8 +10,6 @@ import {
   PLATFORM_ID,
   ViewChild,
 } from '@angular/core';
-import { PostService } from '../../services/posts.service';
-import { ToastrService } from 'ngx-toastr';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
   IgxPaginatorComponent,
@@ -20,11 +18,10 @@ import {
   IgxInputDirective,
   IgxColumnComponent,
   IgxGridComponent,
-  IgxStringFilteringOperand,
   IPaginatorResourceStrings,
-  IgxActionStripModule,
   IgxCellTemplateDirective,
 } from 'igniteui-angular';
+import { IFilteringExpressionsTree, IFilteringExpression } from 'igniteui-angular';
 
 @Component({
   standalone: true,
@@ -35,9 +32,8 @@ import {
     IgxButtonDirective,
     IgxInputGroupComponent,
     IgxInputDirective,
-    IgxActionStripModule,
-    CommonModule,
     IgxCellTemplateDirective,
+    CommonModule,
     PostFormModal,
     PostDeleteModal,
   ],
@@ -47,18 +43,37 @@ import {
 export class PostPage implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private platformId = inject(PLATFORM_ID);
+
   public data: Post[] = [];
   public selectOptions = [5, 15, 20, 50];
-
   public currentPage = 0;
-  public pageSize = 10;
+  public pageSize = 15;
   public searchTerm = '';
   private searchTimeout?: number;
 
-  @ViewChild('paginator', { read: IgxPaginatorComponent, static: false })
+  private isFilteringExpression(node: any): node is IFilteringExpression {
+    return 'fieldName' in node && 'searchVal' in node;
+  }
+
+  private extractFilters(
+    tree: IFilteringExpressionsTree,
+    result: Record<string, any> = {},
+  ): Record<string, any> {
+    for (const operand of tree.filteringOperands) {
+      if (this.isFilteringExpression(operand)) {
+        result[operand.fieldName] = operand.searchVal;
+      } else {
+        this.extractFilters(operand, result);
+      }
+    }
+
+    return result;
+  }
+
+  @ViewChild('paginator')
   paginator!: IgxPaginatorComponent;
 
-  @ViewChild(IgxGridComponent, { static: true })
+  @ViewChild(IgxGridComponent)
   grid!: IgxGridComponent;
 
   @ViewChild(PostFormModal) formModal!: PostFormModal;
@@ -69,10 +84,7 @@ export class PostPage implements OnInit {
     igx_paginator_label: 'Records per page',
   };
 
-  constructor(
-    private store: PostStore,
-    private toastr: ToastrService,
-  ) {}
+  constructor(private store: PostStore) {}
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -85,20 +97,13 @@ export class PostPage implements OnInit {
   }
 
   fetch() {
-    this.store.loadPosts({
-      page: this.currentPage + 1,
-      limit: this.pageSize,
-      search: this.searchTerm,
-    });
-  }
-
-  filter(term: string) {
-    this.grid.filter(
-      'title',
-      term,
-      IgxStringFilteringOperand.instance().condition('contains'),
-      true,
-    );
+    this.store
+      .loadPosts({
+        page: this.currentPage + 1,
+        limit: this.pageSize,
+        search: this.searchTerm,
+      })
+      .subscribe();
   }
 
   onSearch(term: string) {
@@ -107,7 +112,6 @@ export class PostPage implements OnInit {
     this.searchTimeout = window.setTimeout(() => {
       this.searchTerm = term;
       this.currentPage = 0;
-      this.pageSize = 0;
       this.paginator.page = 0;
       this.fetch();
     }, 300);
@@ -118,10 +122,35 @@ export class PostPage implements OnInit {
     this.fetch();
   }
 
+  onGridFilterChange(tree: IFilteringExpressionsTree) {
+    if (!tree) return;
+
+    console.log(tree);
+
+    const filters = this.extractFilters(tree);
+
+    this.currentPage = 0;
+    this.paginator.page = 0;
+
+    this.store.setFilter(filters);
+    this.fetch();
+  }
+
   onPerPageChange(perPage: number) {
     this.pageSize = perPage;
     this.currentPage = 0;
     this.paginator.page = 0;
+    this.fetch();
+  }
+
+  onPaginatorChange(type: 'page' | 'perPage', value: number) {
+    if (type === 'perPage') {
+      this.pageSize = value;
+      this.paginator.page = 0;
+    } else {
+      this.currentPage = value;
+    }
+
     this.fetch();
   }
 
@@ -142,6 +171,7 @@ export class PostPage implements OnInit {
       requestAnimationFrame(() => {
         this.paginator.resourceStrings = this.paginatorResourceStrings;
         this.cdr.detectChanges();
+        this.pageSize = this.paginator.perPage;
       });
     }
   }

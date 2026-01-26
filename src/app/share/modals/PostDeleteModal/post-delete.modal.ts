@@ -3,10 +3,8 @@ import { CommonModule } from '@angular/common';
 import {
   IgxDialogComponent,
   IgxButtonDirective,
-  IgxRippleDirective,
   IgxIconComponent,
-  IgxDialogTitleDirective, // ✅ Thêm
-  IgxDialogActionsDirective, // ✅ Thêm
+  IgxDialogTitleDirective,
 } from 'igniteui-angular';
 import { Post } from '../../../models/posts.model';
 import { PostStore } from '../../../stores/posts.store';

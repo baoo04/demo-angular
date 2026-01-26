@@ -13,6 +13,7 @@ export const routes: Routes = [
   },
   {
     path: 'posts',
+    // canActivate: [authGuard],
     loadComponent: () => import('./pages/posts/posts.page').then((m) => m.PostPage),
   },
 ];

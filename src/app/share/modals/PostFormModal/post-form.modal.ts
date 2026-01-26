@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
   IgxDialogComponent,
@@ -12,10 +12,11 @@ import {
 } from 'igniteui-angular';
 import { PostStore } from '../../../stores/posts.store';
 import { Post } from '../../../models/posts.model';
+import { FORM_ERRORS } from '../validate/error';
 
 @Component({
-  standalone: true,
   selector: 'app-post-form-modal',
+  standalone: true,
   imports: [
     ReactiveFormsModule,
     CommonModule,
@@ -30,7 +31,22 @@ import { Post } from '../../../models/posts.model';
   templateUrl: './post-form.modal.html',
   styleUrls: ['./post-form.modal.scss'],
 })
-export class PostFormModal {
+export class PostFormModal implements OnInit {
+  public formErrors = FORM_ERRORS;
+  form!: FormGroup;
+
+  constructor(
+    private fb: FormBuilder,
+    private store: PostStore,
+  ) {}
+
+  ngOnInit(): void {
+    this.form = this.fb.group({
+      title: ['', Validators.compose([Validators.required])],
+      body: ['', Validators.compose([Validators.required])],
+    });
+  }
+
   @Output() saved = new EventEmitter<void>();
 
   @ViewChild('dialog', { static: true })
@@ -38,13 +54,6 @@ export class PostFormModal {
 
   post: Post | null = null;
   isEditMode = false;
-
-  form = new FormGroup({
-    title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    body: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-  });
-
-  constructor(private store: PostStore) {}
 
   open(post?: Post) {
     if (post) {

@@ -6,13 +6,24 @@
   <button igxButton="raised" color="primary" (click)="openCreate()">Create</button>
 </div>
 
-<igx-grid #grid [data]="data" height="500px" width="100%" [rowEditable]="true" [primaryKey]="'id'">
+<igx-grid
+  #grid
+  [data]="data"
+  height="600px"
+  width="100%"
+  [primaryKey]="'id'"
+  [hideRowSelectors]="true"
+  [allowFiltering]="true"
+  [autoGenerate]="false"
+  filteringMode="excelStyleFilter"
+  (filteringDone)="onGridFilterChange($event)"
+>
   <igx-paginator
     #paginator
     [(page)]="grid.page"
     [selectOptions]="selectOptions"
-    (pageChange)="onPageChange($event)"
-    (perPageChange)="onPerPageChange($event)"
+    (pageChange)="onPaginatorChange('page', $event)"
+    (perPageChange)="onPaginatorChange('perPage', $event)"
   ></igx-paginator>
   <igx-column
     field="id"
@@ -20,15 +31,19 @@
     headerClasses="align-left"
     header="ID"
     dataType="number"
+    [resizable]="false"
+    [filterable]="false"
     sortable
   ></igx-column>
-  <igx-column field="title" header="Title" sortable></igx-column>
-  <igx-column field="body" header="Body"></igx-column>
+  <igx-column field="title" header="Title" [resizable]="true" sortable></igx-column>
+  <igx-column field="body" header="Body" [resizable]="true"></igx-column>
 
-  <igx-column header="Actions">
+  <igx-column header="Actions" [resizable]="false" [filterable]="false">
     <ng-template igxCell let-cell="cell">
-      <button igxButton="icon" (click)="openEdit(cell.row.data)">✏️</button>
-      <button igxButton="icon" color="warn" (click)="openDelete(cell.row.data)">🗑️</button>
+      <div class="action-cell">
+        <button igxButton="icon" (click)="openEdit(cell.row.data)">✏️</button>
+        <button igxButton="icon" color="warn" (click)="openDelete(cell.row.data)">🗑️</button>
+      </div>
     </ng-template>
   </igx-column>
 </igx-grid>

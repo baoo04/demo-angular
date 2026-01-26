@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Post } from '../models/posts.model';
 import { environment } from '../environment/environment.dev';
+import { PostQueryParams } from '../types/post';
 
 @Injectable({ providedIn: 'root' })
 export class PostService {
@@ -9,7 +10,7 @@ export class PostService {
 
   constructor(private http: HttpClient) {}
 
-  getPosts(params?: { page?: number; limit?: number; search?: string }) {
+  getPosts(params?: PostQueryParams) {
     const query: Record<string, number | string> = {};
 
     if (params?.page !== undefined) {
@@ -24,7 +25,15 @@ export class PostService {
       query['search'] = params.search;
     }
 
-    return this.http.get<{ data: Post[]; total: number }>(`${this.API_URL}/posts`, {
+    if (params?.filters) {
+      Object.entries(params.filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '') {
+          query[`filter_${key}`] = value;
+        }
+      });
+    }
+
+    return this.http.get<Post[]>(`${this.API_URL}/posts`, {
       params: query,
     });
   }

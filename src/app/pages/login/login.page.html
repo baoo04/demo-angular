@@ -8,9 +8,11 @@
 
       <small
         class="error"
-        *ngIf="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+        *ngIf="loginForm.controls['email'].touched && loginForm.controls['email'].errors"
       >
-        Email is invalid
+        <ng-container *ngFor="let err of loginForm.controls['email'].errors | keyvalue">
+          {{ formErrors[err.key](err.value) }}
+        </ng-container>
       </small>
     </div>
 
@@ -20,9 +22,11 @@
 
       <small
         class="error"
-        *ngIf="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+        *ngIf="loginForm.controls['password'].touched && loginForm.controls['password'].errors"
       >
-        Password must be at least 6 characters
+        <ng-container *ngFor="let err of loginForm.controls['password'].errors | keyvalue">
+          {{ formErrors[err.key](err.value) }}
+        </ng-container>
       </small>
     </div>
 

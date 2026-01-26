@@ -7,16 +7,20 @@
     <igx-input-group>
       <label igxLabel for="title">Title</label>
       <input igxInput id="title" type="text" formControlName="title" />
-      <span *ngIf="form.controls.title.invalid && form.controls.title.touched" class="error">
-        Title is required
+      <span *ngIf="form.controls['title'].errors && form.controls['title'].touched" class="error">
+        <ng-container *ngFor="let err of form.controls['title'].errors | keyvalue">
+          {{ formErrors[err.key](err.value) }}
+        </ng-container>
       </span>
     </igx-input-group>
 
     <igx-input-group>
       <label igxLabel for="body">Body</label>
       <textarea igxInput id="body" rows="5" formControlName="body"></textarea>
-      <span *ngIf="form.controls.body.invalid && form.controls.body.touched" class="error">
-        Body is required
+      <span class="error" *ngIf="form.controls['body'].touched && form.controls['body'].errors">
+        <ng-container *ngFor="let err of form.controls['body'].errors | keyvalue">
+          {{ formErrors[err.key](err.value) }}
+        </ng-container>
       </span>
     </igx-input-group>
   </form>

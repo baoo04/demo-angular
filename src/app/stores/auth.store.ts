@@ -4,7 +4,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
   private tokenSubject = new BehaviorSubject<string | null>(null);
-
   readonly token$: Observable<string | null> = this.tokenSubject.asObservable();
 
   setToken(token: string){
