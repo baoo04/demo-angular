@@ -14,7 +14,15 @@
     <div class="dialog-actions">
       <button igxButton="flat" class="btn-cancel" (click)="cancel()">CANCEL</button>
 
-      <button igxButton="raised" color="warn" class="btn-delete" (click)="confirm()">DELETE</button>
+      <button
+        igxButton="contained"
+        color="warn"
+        color="warn"
+        class="btn-delete"
+        (click)="confirm()"
+      >
+        DELETE
+      </button>
     </div>
   </igx-dialog>
 </div>

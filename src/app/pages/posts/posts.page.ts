@@ -22,6 +22,7 @@ import {
   IgxCellTemplateDirective,
 } from 'igniteui-angular';
 import { IFilteringExpressionsTree, IFilteringExpression } from 'igniteui-angular';
+import { HotToastService } from '@ngxpert/hot-toast';
 
 @Component({
   standalone: true,
@@ -41,6 +42,11 @@ import { IFilteringExpressionsTree, IFilteringExpression } from 'igniteui-angula
   styleUrls: ['./posts.page.scss'],
 })
 export class PostPage implements OnInit {
+  constructor(private store: PostStore) {}
+
+  @ViewChild('paginator')
+  paginator!: IgxPaginatorComponent;
+
   private cdr = inject(ChangeDetectorRef);
   private platformId = inject(PLATFORM_ID);
 
@@ -50,6 +56,12 @@ export class PostPage implements OnInit {
   public pageSize = 15;
   public searchTerm = '';
   private searchTimeout?: number;
+
+  @ViewChild(IgxGridComponent)
+  grid!: IgxGridComponent;
+
+  @ViewChild(PostFormModal) formModal!: PostFormModal;
+  @ViewChild(PostDeleteModal) deleteModal!: PostDeleteModal;
 
   private isFilteringExpression(node: any): node is IFilteringExpression {
     return 'fieldName' in node && 'searchVal' in node;
@@ -70,21 +82,10 @@ export class PostPage implements OnInit {
     return result;
   }
 
-  @ViewChild('paginator')
-  paginator!: IgxPaginatorComponent;
-
-  @ViewChild(IgxGridComponent)
-  grid!: IgxGridComponent;
-
-  @ViewChild(PostFormModal) formModal!: PostFormModal;
-  @ViewChild(PostDeleteModal) deleteModal!: PostDeleteModal;
-
   private paginatorResourceStrings: IPaginatorResourceStrings = {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     igx_paginator_label: 'Records per page',
   };
-
-  constructor(private store: PostStore) {}
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -117,11 +118,6 @@ export class PostPage implements OnInit {
     }, 300);
   }
 
-  onPageChange(page: number) {
-    this.currentPage = page;
-    this.fetch();
-  }
-
   onGridFilterChange(tree: IFilteringExpressionsTree) {
     if (!tree) return;
 
@@ -133,13 +129,6 @@ export class PostPage implements OnInit {
     this.paginator.page = 0;
 
     this.store.setFilter(filters);
-    this.fetch();
-  }
-
-  onPerPageChange(perPage: number) {
-    this.pageSize = perPage;
-    this.currentPage = 0;
-    this.paginator.page = 0;
     this.fetch();
   }
 

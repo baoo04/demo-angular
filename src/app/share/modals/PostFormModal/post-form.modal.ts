@@ -13,6 +13,7 @@ import {
 import { PostStore } from '../../../stores/posts.store';
 import { Post } from '../../../models/posts.model';
 import { FORM_ERRORS } from '../validate/error';
+import { HotToastService } from '@ngxpert/hot-toast';
 
 @Component({
   selector: 'app-post-form-modal',
@@ -32,13 +33,16 @@ import { FORM_ERRORS } from '../validate/error';
   styleUrls: ['./post-form.modal.scss'],
 })
 export class PostFormModal implements OnInit {
-  public formErrors = FORM_ERRORS;
-  form!: FormGroup;
-
   constructor(
     private fb: FormBuilder,
     private store: PostStore,
+    private toast: HotToastService,
   ) {}
+
+  public formErrors = FORM_ERRORS;
+  form!: FormGroup;
+  post: Post | null = null;
+  isEditMode = false;
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -51,9 +55,6 @@ export class PostFormModal implements OnInit {
 
   @ViewChild('dialog', { static: true })
   dialog!: IgxDialogComponent;
-
-  post: Post | null = null;
-  isEditMode = false;
 
   open(post?: Post) {
     if (post) {
@@ -85,11 +86,24 @@ export class PostFormModal implements OnInit {
         ? this.store.update(this.post.id, value)
         : this.store.create(value);
 
-    req$.subscribe(() => {
-      this.dialog.close();
-      this.form.reset();
-      this.saved.emit();
-    });
+    req$
+      .pipe(
+        this.toast.observe({
+          loading: this.isEditMode ? 'Updating' : 'Creating',
+          success: this.isEditMode ? 'Update Successfully!' : 'Create Successfully!',
+          error: this.isEditMode ? 'Error Updating Post' : 'Can not create post',
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.dialog.close();
+          this.form.reset();
+          this.saved.emit();
+        },
+        error: (err) => {
+          console.log(err);
+        },
+      });
   }
 
   cancel() {

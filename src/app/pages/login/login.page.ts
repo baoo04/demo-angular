@@ -15,17 +15,16 @@ import { EMAIL_PATTERN, PASSWORD_PATTERN } from '../../share/modals/validate/reg
   styleUrls: ['./login.page.scss'],
 })
 export class LoginPage implements OnInit {
-  loading = false;
-  errorMessage = '';
-  public formErrors = FORM_ERRORS;
-
-  loginForm!: FormGroup;
-
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
   ) {}
+
+  loading = false;
+  errorMessage = '';
+  public formErrors = FORM_ERRORS;
+  loginForm!: FormGroup;
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({

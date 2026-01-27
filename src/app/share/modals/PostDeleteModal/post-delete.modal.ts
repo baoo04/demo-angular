@@ -8,6 +8,7 @@ import {
 } from 'igniteui-angular';
 import { Post } from '../../../models/posts.model';
 import { PostStore } from '../../../stores/posts.store';
+import { HotToastService } from '@ngxpert/hot-toast';
 
 @Component({
   standalone: true,
@@ -23,14 +24,17 @@ import { PostStore } from '../../../stores/posts.store';
   styleUrls: ['./post-delete.modal.scss'],
 })
 export class PostDeleteModal {
+  constructor(
+    private store: PostStore,
+    private toast: HotToastService,
+  ) {}
+
+  post: Post | null = null;
+
   @Output() deleted = new EventEmitter<void>();
 
   @ViewChild('dialog', { static: true })
   dialog!: IgxDialogComponent;
-
-  post: Post | null = null;
-
-  constructor(private store: PostStore) {}
 
   open(post: Post) {
     this.post = post;
@@ -40,11 +44,22 @@ export class PostDeleteModal {
   confirm() {
     if (!this.post?.id) return;
 
-    this.store.delete(this.post.id).subscribe(() => {
-      this.dialog.close();
-      this.post = null;
-      this.deleted.emit();
-    });
+    this.store
+      .delete(this.post.id)
+      .pipe(
+        this.toast.observe({
+          loading: 'Deleting',
+          success: 'Post Deleted Successfully',
+          error: 'Can not delete post',
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.dialog.close();
+          this.deleted.emit();
+        },
+        error: (err) => console.error(err),
+      });
   }
 
   cancel() {
