@@ -22,7 +22,8 @@ import {
   IgxCellTemplateDirective,
 } from 'igniteui-angular';
 import { IFilteringExpressionsTree, IFilteringExpression } from 'igniteui-angular';
-import { HotToastService } from '@ngxpert/hot-toast';
+import { DebounceInputDirective } from '../../share/directive/debounce-input.directive';
+import { TruncatePipe } from '../../share/pipe/truncate.pipe';
 
 @Component({
   standalone: true,
@@ -37,17 +38,26 @@ import { HotToastService } from '@ngxpert/hot-toast';
     CommonModule,
     PostFormModal,
     PostDeleteModal,
+    DebounceInputDirective,
+    TruncatePipe,
   ],
   templateUrl: './posts.page.html',
   styleUrls: ['./posts.page.scss'],
 })
 export class PostPage implements OnInit {
-  constructor(private store: PostStore) {}
+  constructor(
+    private store: PostStore,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('paginator')
   paginator!: IgxPaginatorComponent;
+  @ViewChild(IgxGridComponent)
+  grid!: IgxGridComponent;
 
-  private cdr = inject(ChangeDetectorRef);
+  @ViewChild(PostFormModal) formModal!: PostFormModal;
+  @ViewChild(PostDeleteModal) deleteModal!: PostDeleteModal;
+
   private platformId = inject(PLATFORM_ID);
 
   public data: Post[] = [];
@@ -55,13 +65,6 @@ export class PostPage implements OnInit {
   public currentPage = 0;
   public pageSize = 15;
   public searchTerm = '';
-  private searchTimeout?: number;
-
-  @ViewChild(IgxGridComponent)
-  grid!: IgxGridComponent;
-
-  @ViewChild(PostFormModal) formModal!: PostFormModal;
-  @ViewChild(PostDeleteModal) deleteModal!: PostDeleteModal;
 
   private isFilteringExpression(node: any): node is IFilteringExpression {
     return 'fieldName' in node && 'searchVal' in node;
@@ -108,14 +111,10 @@ export class PostPage implements OnInit {
   }
 
   onSearch(term: string) {
-    clearTimeout(this.searchTimeout);
-
-    this.searchTimeout = window.setTimeout(() => {
-      this.searchTerm = term;
-      this.currentPage = 0;
-      this.paginator.page = 0;
-      this.fetch();
-    }, 300);
+    this.searchTerm = term;
+    this.currentPage = 0;
+    this.paginator.page = 0;
+    this.fetch();
   }
 
   onGridFilterChange(tree: IFilteringExpressionsTree) {

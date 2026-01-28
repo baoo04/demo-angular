@@ -29,7 +29,7 @@ export class PostDeleteModal {
     private toast: HotToastService,
   ) {}
 
-  post: Post | null = null;
+  public post: Post | null = null;
 
   @Output() deleted = new EventEmitter<void>();
 

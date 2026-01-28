@@ -1,6 +1,12 @@
 <div class="toolbar">
   <igx-input-group>
-    <input igxInput placeholder="Search by title" (input)="onSearch($any($event.target).value)" />
+    <input
+      igxInput
+      placeholder="Search by title"
+      appDebounceInput
+      [debounceTime]="300"
+      (debounceChange)="onSearch($event)"
+    />
   </igx-input-group>
 
   <button igxButton="raised" color="primary" (click)="openCreate()">Create</button>
@@ -36,7 +42,11 @@
     sortable
   ></igx-column>
   <igx-column field="title" header="Title" [resizable]="true" sortable></igx-column>
-  <igx-column field="body" header="Body" [resizable]="true"></igx-column>
+  <igx-column field="body" header="Body" [resizable]="true">
+    <ng-template igxCell let-cell="cell">
+      {{ cell.value | truncate:80 }}
+    </ng-template>
+  </igx-column>
 
   <igx-column header="Actions" [resizable]="false" [filterable]="false">
     <ng-template igxCell let-cell="cell">

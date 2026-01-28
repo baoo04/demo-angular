@@ -1,5 +1,5 @@
 import { FORM_ERRORS } from '../../share/modals/validate/error';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -21,10 +21,10 @@ export class LoginPage implements OnInit {
     private router: Router,
   ) {}
 
-  loading = false;
-  errorMessage = '';
+  public loading = false;
+  public errorMessage = '';
   public formErrors = FORM_ERRORS;
-  loginForm!: FormGroup;
+  public loginForm!: FormGroup;
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({

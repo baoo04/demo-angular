@@ -40,9 +40,9 @@ export class PostFormModal implements OnInit {
   ) {}
 
   public formErrors = FORM_ERRORS;
-  form!: FormGroup;
-  post: Post | null = null;
-  isEditMode = false;
+  public form!: FormGroup;
+  public post: Post | null = null;
+  public isEditMode = false;
 
   ngOnInit(): void {
     this.form = this.fb.group({
